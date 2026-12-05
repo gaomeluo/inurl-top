@@ -40,25 +40,31 @@
 
 {{ define "scripts" }}
 <script>
-// 首方阅读量计数器：每次真实访问 +1（同一会话内刷新不重复计数），并显示最新总数。
-// 初始显示模板里的历史 views（真实迁移值）；接口异常时保留该值，永不显示「—」。
+// 首方阅读量计数器：同一访客 24 小时内同一篇文章只 +1 一次（KV 写操作大幅下降）。
+// 显示逻辑不变：每次打开都从接口拉取最新总数；接口异常时保留模板里的历史 views。
 (function () {
   var el = document.getElementById('post-views');
   if (!el) return;
   var path = location.pathname;
   var flag = 'viewed_' + path;
+  var WINDOW = 24 * 60 * 60 * 1000;
 
   function apply(d) {
     if (d && typeof d.views === 'number' && !isNaN(d.views)) el.textContent = d.views;
   }
 
-  if (sessionStorage.getItem(flag)) {
-    // 同会话已计过数：仅拉取最新值，不再 +1
+  var last = 0;
+  try { last = parseInt(localStorage.getItem(flag) || '0', 10) || 0; } catch (e) {}
+  var now = Date.now();
+
+  if (last && now - last < WINDOW) {
+    // 24 小时内已计过数：仅拉取最新值显示，不再写 KV
     fetch('/api/views?path=' + encodeURIComponent(path))
       .then(function (r) { return r.json(); }).then(apply).catch(function () {});
     return;
   }
-  sessionStorage.setItem(flag, '1');
+
+  try { localStorage.setItem(flag, String(now)); } catch (e) {}
   fetch('/api/views?path=' + encodeURIComponent(path), { method: 'POST' })
     .then(function (r) { return r.json(); }).then(apply).catch(function () {});
 })();
