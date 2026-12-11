@@ -719,38 +719,72 @@
     });
   }
 
-  // ---------- 本地图片上传入仓并插入 ----------
-  function fileToB64(file) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => { const d = r.result; resolve(d.slice(d.indexOf(',') + 1)); };
-      r.onerror = reject;
-      r.readAsDataURL(file);
-    });
+  // ---------- 图片上传到图床 img.inurl.link（按站点 Origin 自动归类文件夹）----------
+  // 图床 /api/paste-upload 依据 Origin 白名单决定目标文件夹：
+  //   blog.gaomeluo.com -> blog.gaomeluo ；inurl.top -> inurl.top
+  // 返回裸外链（永久有效），直接插入 Markdown。
+  function pasteFileName(file) {
+    const ext = ((file.type || '').split('/')[1] || 'png').replace('jpeg', 'jpg');
+    const ts = new Date().toISOString().replace(/[:.]/g, '-');
+    return 'paste-' + ts + '.' + ext;
+  }
+  // 统一上传入口：接收 File/Blob 数组，返回 [{key,url}]
+  async function uploadFilesToHost(files) {
+    const fd = new FormData();
+    for (const f of files) {
+      const name = f.name || pasteFileName(f);
+      fd.append('files', f, name);
+    }
+    let r;
+    try {
+      r = await fetch('https://img.inurl.link/api/paste-upload', { method: 'POST', body: fd });
+    } catch (e) {
+      throw new Error('无法连接图床，请检查网络');
+    }
+    let j;
+    try { j = await r.json(); } catch (_) { j = {}; }
+    if (!r.ok) throw new Error((j && j.error) || ('上传失败 HTTP ' + r.status));
+    if (!j.ok || !Array.isArray(j.uploaded) || !j.uploaded.length) throw new Error('上传返回异常');
+    return j.uploaded;
   }
   function uploadImage() {
     if (!current) { toast('请先打开或新建一篇文章', 'err'); return; }
     imgInput.click();
   }
   async function onImagePicked() {
-    const file = imgInput.files && imgInput.files[0];
+    const files = Array.from((imgInput.files || []));
     imgInput.value = '';
-    if (!file) return;
-    if (!/^image\//.test(file.type)) { toast('请选择图片文件', 'err'); return; }
-    toast('图片上传中…', 'ok');
+    const imgs = files.filter(f => /^image\//.test(f.type));
+    if (!imgs.length) { if (files.length) toast('请选择图片文件', 'err'); return; }
+    await uploadAndInsert(imgs);
+  }
+  // 上传并插入 Markdown 外链（供选图与粘贴共用）
+  async function uploadAndInsert(files) {
+    if (!current) { toast('请先打开或新建一篇文章', 'err'); return; }
+    toast('图片上传中…（' + files.length + ' 张）', 'ok');
     try {
-      const b64 = await fileToB64(file);
-      const safe = (Date.now() + '-' + file.name.replace(/[^\w.\-]/g, '_')).toLowerCase();
-      const path = 'static/img/uploads/' + safe;
-      let sha;
-      try { const ex = await gh('contents/' + path); sha = ex.sha; } catch (_) {}
-      await gh('contents/' + path, { method: 'PUT', body: { message: 'upload ' + path, content: b64, sha } });
-      const url = '/img/uploads/' + safe;   // 站点同源路径，部署后即时可用（国内访问快）
-      insertBlock('![](' + url + ')\n');
-      toast('图片已上传并插入（部署后预览可见）', 'ok');
+      const uploaded = await uploadFilesToHost(files);
+      const md = uploaded.map(u => '![](' + u.url + ')\n').join('');
+      insertBlock(md);
+      toast('已上传并插入 ' + uploaded.length + ' 张图片', 'ok');
     } catch (err) {
       toast(err.message || '上传失败', 'err');
     }
+  }
+  // 剪贴板粘贴截图直接上传
+  async function onPaste(e) {
+    const cd = e.clipboardData;
+    if (!cd || !cd.items) return;
+    const files = [];
+    for (const it of cd.items) {
+      if (it.kind === 'file' && /^image\//.test(it.type)) {
+        const f = it.getAsFile();
+        if (f && f.size) files.push(f);
+      }
+    }
+    if (!files.length) return; // 非图片粘贴走默认行为
+    e.preventDefault();
+    await uploadAndInsert(files);
   }
 
   // ---------- 事件绑定 ----------
@@ -758,6 +792,7 @@
     bindToolbar();
     bindCombos();
     imgInput.addEventListener('change', onImagePicked);
+    bodyEl.addEventListener('paste', onPaste);
     $('btn-login').addEventListener('click', login);
     $('btn-logout').addEventListener('click', logout);
     $('btn-new').addEventListener('click', newPost);
