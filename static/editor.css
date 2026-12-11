@@ -106,7 +106,7 @@ body {
 /* ===== 布局 ===== */
 .layout { flex: 1 1 auto; display: flex; min-height: 0; }
 .sidebar {
-  flex: 0 0 280px; display: flex; flex-direction: column;
+  flex: 0 0 140px; display: flex; flex-direction: column;
   border-right: 1px solid var(--border-2);
   background: var(--bg-2); min-height: 0;
 }
@@ -316,7 +316,7 @@ body {
 .markdown-body hr { border: 0; border-top: 1px solid var(--border-2); margin: 1.6em 0; }
 
 @media (max-width: 760px) {
-  .sidebar { flex-basis: 200px; }
+  .sidebar { flex-basis: 100px; }
   .meta-row { flex-direction: column; gap: 8px; }
   .edit-area { flex-direction: column; }
   .edit-box, .preview { flex-basis: auto; }
