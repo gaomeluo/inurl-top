@@ -1,16 +1,17 @@
-// 首方文章阅读量计数器（Cloudflare Pages Functions + KV）
+// 首方文章阅读量计数器（Cloudflare Pages Functions + D1）
 // 路由：functions/api/views.js  →  命中 /api/views
 //
 // 用法：
 //   GET  /api/views?path=/archives/disney/   → 读取当前阅读量（不+1）
 //   POST /api/views?path=/archives/disney/   → 阅读量+1 并返回最新值
 //
-// 依赖：Cloudflare Pages 后台需绑定一个 KV 命名空间，变量名必须为 VIEWS_KV。
+// 依赖：Cloudflare Pages 后台需绑定一个 D1 数据库，变量名必须为 VIEWS_DB（库 inurl-top-views）。
+//       表结构：views(path TEXT PRIMARY KEY, count INTEGER NOT NULL)
 //       未绑定时接口返回 500 并提示，前端会自动回退显示历史 views，不会崩。
 //
-// 计数键：以「规范化后的页面路径」为 key（如 /archives/disney/）。
-// 首访种子：若该路径在 KV 中尚无值，则使用下方 SEED（迁移自老 Typecho 的历史 views）
-//           作为初始基数，保证迁移后数字不归零。
+// 为什么从 KV 迁到 D1：免费版 Workers KV 每天只有 1000 次写入，文章浏览量按篇计数
+//       一天可达 500~600 次，极易超限（429）。D1 免费额度是每天 1000 万行写入，
+//       当前量级连零头都算不上，彻底解决超限，且阅读量行为与迁移前完全一致。
 
 // >>> VIEWS_SEED_START
 const SEED = {
@@ -55,7 +56,6 @@ function normalizePath(p) {
   return p;
 }
 
-// 从路径抽取 slug（/archives/disney/ → disney），用于在 SEED 中查历史基数
 function slugOf(path) {
   return path.replace(/^\/archives\//, '').replace(/\/+$/, '');
 }
@@ -72,21 +72,19 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const key = normalizePath(url.searchParams.get('path') || '/');
   const method = request.method.toUpperCase();
-  const kv = env.VIEWS_KV;
+  const db = env.VIEWS_DB;
 
-  if (!kv) {
-    return json({ error: 'KV 未绑定：请在 Cloudflare Pages 后台为本项目添加 KV 命名空间绑定，变量名 VIEWS_KV' }, 500);
+  if (!db) {
+    return json({ error: 'D1 未绑定：请在 Cloudflare Pages 后台为本项目绑定 D1 数据库 inurl-top-views，变量名 VIEWS_DB' }, 500);
   }
 
-  let count = parseInt(await kv.get(key) || '', 10);
-  if (isNaN(count)) {
-    // 首次访问：用迁移的历史 views 作为基数（不立即写回，等第一次真实访问+1后再持久化）
-    count = SEED[slugOf(key)] || 0;
-  }
+  let row = await db.prepare('SELECT count FROM views WHERE path = ?').bind(key).first();
+  let count = row ? Number(row.count) : (SEED[slugOf(key)] || 0);
 
   if (method === 'POST') {
+    // 沿用前台 24 小时去重；存储改用 D1，写入额度充足，不再需要服务端额外去重
     count += 1;
-    await kv.put(key, String(count));
+    await db.prepare('INSERT OR REPLACE INTO views (path, count) VALUES (?, ?)').bind(key, count).run();
   }
 
   return json({ path: key, views: count });
