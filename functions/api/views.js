@@ -9,7 +9,7 @@
 //       未绑定时接口返回 500 并提示，前端会自动回退显示历史 views，不会崩。
 //
 // 计数键：以「规范化后的页面路径」为 key（如 /archives/disney/）。
-// 首访种子：若该路径在 KV 中尚无值，则使用下方 SEED（迁移自老 Typecho 的历史 views）
+// 首访种子：合并么罗博客与顶级索引两站历史 views，两站 views.js 完全一致
 //           作为初始基数，保证迁移后数字不归零。
 
 // >>> VIEWS_SEED_START
@@ -37,9 +37,13 @@ const SEED = {
   'baidusvip': 18265,
   'bandwagonggoumai': 11860,
   'bandwagongyouhuima': 6563,
+  'baypremium': 6798,
+  'binance': 7192,
   'btanzhuanghttps': 1987,
   'bushudeepseek': 707,
   'bushudeepseek-mac': 1091,
+  'buydisney': 5748,
+  'buynetflix': 8600,
   'centos7odoo12': 61438,
   'centos8opencv': 7304,
   'certbotssl': 750,
@@ -47,17 +51,21 @@ const SEED = {
   'cgkecheng': 763,
   'chulibingfa': 11382,
   'ciliyupro': 650,
+  'clashforopenwrt': 77219,
   'cockpit': 959,
   'codex-10skills': 475,
   'codex-shipin': 583,
   'dajiangit': 5035,
   'dajianjiqiren': 4510,
+  'datizi': 31991,
   'deepseekwps': 707,
   'dianshihezi': 1340,
   'dianyingheji': 607,
   'difydeepseek': 679,
+  'disney': 11217,
   'djalijq': 10016,
   'djtxjq': 6570,
+  'embyhaibao': 18747,
   'exmail': 672,
   'fuwuqiandqingliang': 1913,
   'fuwuqiyouhui': 1994,
@@ -75,17 +83,24 @@ const SEED = {
   'jianzhan': 825,
   'jingdian170g': 1420,
   'kuwopojie': 825,
+  'lanfanvpn': 8681,
   'linuxdaquan': 7279,
   'linuxscfjdx': 10638,
   'lixianxiazai': 7950,
+  'looknetflix': 10012,
   'lvliannav': 1102,
   'mac-openclaw': 285,
   'macfolx': 15830,
   'mianfeishipinapp': 1164,
   'mianfeiziti': 5457,
+  'microsoft365': 1292,
+  'mojie': 58262,
   'music': 715,
+  'nasxunlei': 30016,
+  'netflixjiaocheng': 6355,
   'nginxpeizhiweb': 7204,
   'nodejshttps': 842,
+  'okx': 9247,
   'openclaw': 296,
   'openclaw-6agent': 316,
   'openclaw-agent': 227,
@@ -96,16 +111,23 @@ const SEED = {
   'openclaw-tangying': 430,
   'openclaw-wiki': 446,
   'openclaw-work': 270,
+  'pjxublei': 4544,
+  'premium': 7378,
   'ps2024': 1775,
   'qq-openclaw': 321,
   'qw-openclaw': 352,
+  'rentuibanganzhuang': 4576,
+  'shipinvip': 17017,
   'shorturl': 12556,
   'shuang11yunzhujipingce': 7191,
   'shujuhuifu': 651,
   'sjkcjsy': 27582,
   'sjkdxfl': 8312,
   'sjkfb': 8741,
+  'sjmusic': 4556,
+  'sjmusicxz': 5588,
   'skill-openclaw': 559,
+  'spotifyjiatinghuiyuan': 3852,
   'ssl-inurl': 315,
   'start': 21440,
   'taijiaoyinyue': 936,
@@ -130,6 +152,8 @@ const SEED = {
   'weixin-openclaw': 374,
   'weixinhuifu': 5512,
   'winscfjdx': 7535,
+  'wodeshijieandroid': 1296,
+  'wodeshijiewindows': 17,
   'wpalicdn': 882,
   'wpalioss': 834,
   'wpcachify': 820,
@@ -141,12 +165,19 @@ const SEED = {
   'wxsphxz': 746,
   'xianggangfuwuqi': 6551,
   'xiaohongshucaiji': 655,
+  'xiazaiapp': 9515,
   'xiazaimovie': 45672,
+  'xiazaixuexiziliao': 27269,
   'xmbsdfwq': 17799,
   'xuqianssl': 916,
   'yangmao': 4908,
   'youxiangxielouchaxun': 7275,
+  'yunchatgpt': 4116,
   'zhenshihaoyou': 671,
+  'zhongguuojichangvpn': 60749,
+  'zhucechatgpt': 4845,
+  'zhucegoogle': 5018,
+  'zhucespotify': 11643,
   'zyperwin': 235,
 };
 // <<< VIEWS_SEED_END
@@ -181,11 +212,10 @@ export async function onRequest(context) {
     return json({ error: 'KV 未绑定：请在 Cloudflare Pages 后台为本项目添加 KV 命名空间绑定，变量名 VIEWS_KV' }, 500);
   }
 
-  let count = parseInt(await kv.get(key) || '', 10);
-  if (isNaN(count)) {
-    // 首次访问：用迁移的历史 views 作为基数（不立即写回，等第一次真实访问+1后再持久化）
-    count = SEED[slugOf(key)] || 0;
-  }
+  const seed = SEED[slugOf(key)] || 0;
+  const stored = parseInt(await kv.get(key) || '', 10);
+  // 历史 SEED 作为下限基数：即使 KV 中残留迁移前的 0 或小值也不会覆盖历史阅读量
+  let count = Math.max(isNaN(stored) ? 0 : stored, seed);
 
   if (method === 'POST') {
     count += 1;

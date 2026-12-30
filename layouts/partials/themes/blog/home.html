@@ -14,6 +14,9 @@
       <span class="blog-eyebrow">PERSONAL JOURNAL · 个人博客</span>
       <h1>在文字里，<br><em>慢慢记录</em>每一个想法</h1>
       <p>{{ $cfg.blog.bio }}</p>
+      <div class="blog-hero-meta" id="xpSiteStats" data-since="{{ $cfg.site.since }}" data-base="{{ $cfg.site.visitorBase }}">
+        <span>博客已运营 <b id="xpRunDays">—</b> 天</span><i></i><span>你是第 <b id="xpVisitorNo">—</b> 位访客</span>
+      </div>
     </div>
     {{ if and (eq $pageNum 1) ($posts | len) }}
     {{ with index $posts 0 }}
@@ -62,3 +65,4 @@
 
   {{ partial "aside.html" . }}
 </div>
+<script src="/js/site-stats.js?v=20261230a" defer></script>

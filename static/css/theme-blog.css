@@ -30,7 +30,7 @@ body[data-theme=blog] .tag,body[data-custom-theme] .tag{background:var(--soft);c
 .blog-hero-copy h1{margin:0 0 14px;font-family:var(--serif);font-size:clamp(28px,3.5vw,40px);line-height:1.35;letter-spacing:-.02em;font-weight:800}
 .blog-hero-copy h1 em{font-style:normal;color:var(--accent)}
 .blog-hero-copy p{margin:0;max-width:480px;color:var(--muted);font-size:14.5px;line-height:1.9}
-.blog-hero-meta{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.blog-hero-meta{display:flex;align-items:center;gap:14px;margin-top:22px;min-height:22px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 .blog-hero-meta b{color:var(--text);font-weight:800}
 .blog-hero-meta i{width:3px;height:3px;border-radius:50%;background:#d6d3d1}
 .blog-featured{display:block;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);transition:.22s;color:var(--text)}

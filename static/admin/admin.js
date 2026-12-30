@@ -106,6 +106,16 @@ function enterApp() {
   document.body.classList.toggle('readonly', ro);
   $('ro-badge').hidden = !ro;
   $('who').textContent = (state.status.username || '') + (ro ? ' · 演示访客' : '');
+  // 顶栏显示当前站点名（避免多站后台混淆，箭头处不再空白）
+  (async function(){
+    var el = document.getElementById('bar-site');
+    if (!el) return;
+    var name = '';
+    try { var cfg = await fetch('/data/site.json', { cache: 'no-store' }).then(function(r){ return r.json(); }); name = (cfg.site && cfg.site.name) || ''; } catch (e) {}
+    if (!name && state.status.repo) name = String(state.status.repo).split('/').pop();
+    el.textContent = name;
+    el.hidden = !name;
+  })();
   // 系统更新面向客户标准系统；演示站含专属预览资源，不提供更新入口
   const updMenu = document.querySelector('.sidebar .menu[data-view="update"]');
   if (updMenu) updMenu.hidden = !!state.status.demoEnabled;
