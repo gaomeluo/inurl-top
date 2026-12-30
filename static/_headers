@@ -3,6 +3,10 @@
 #   后台 / 编辑器整套实时拉取最新版本（no-cache），其余静态资源保守兜底缓存 300 秒。
 #   /api/* 由 Functions 各自设置 Cache-Control: no-store，不在此重复。
 
+# 首页 HTML 实时刷新（避免部署后 CDN 长时间命中旧版）
+/
+  Cache-Control: no-cache, must-revalidate
+
 # 全站基础安全头
 /*
   X-Content-Type-Options: nosniff
