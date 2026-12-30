@@ -31,7 +31,7 @@ content:
       - { name: draft, label: 草稿, type: boolean, default: true }
       - { name: description, label: 摘要, type: text }
       # 分类：用 select + list:true（可多选），显式 value/label
-      #   - 存的还是原 slug（fuli / yuanquan），URL 不变
+      #   - 存的还是原 slug（yuanma / fuli / daijinqun / ziyuan），URL 不变
       #   - 下拉里显示中文，方便你选
       - name: categories
         label: 分类
@@ -39,10 +39,10 @@ content:
         list: true
         options:
           values:
-            - value: fuli
-              label: 福利
             - value: yuanquan
               label: 猿圈
+            - value: fuli
+              label: 福利
       # 标签：自由标签（Hugo 自动生成 /tags/<标签>/ 页）
       - name: tags
         label: 标签

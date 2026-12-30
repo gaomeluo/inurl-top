@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zxx">
+<head>
+{{- $lhero := .Site.Data.site.landing.hero -}}
+{{- $lname := $lhero.name | default "李小新" -}}
+{{- if eq $lname "你的名字" }}{{ $lname = "李小新" }}{{ end -}}
+{{- $lintro := $lhero.intro -}}
+{{- if or (not $lintro) (eq $lintro "在这里写一句话介绍自己，后台「站点设置」可随时修改全部文字与图片。") }}{{ $lintro = "光山居士，本名李新，90 后，河南光山人，国内资深 SEO、网络营销实战专家、阿里云社区版主、多平台专栏创作者、资深站长与电商运营顾问！" }}{{ end -}}
+{{- $lavatar := $lhero.avatar | default "/lxx/assets/images/portrait/portrait-hero.webp" -}}
+{{- if eq $lavatar "/images/xinpress-portrait.svg" }}{{ $lavatar = "/lxx/assets/images/portrait/portrait-hero.webp" }}{{ end -}}
+{{- $labout := .Site.Data.site.landing.about.image | default "/lxx/assets/images/portrait/lixin-11.webp" -}}
+{{- if eq $labout "/images/default-cover.svg" }}{{ $labout = "/lxx/assets/images/portrait/lixin-11.webp" }}{{ end -}}
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>{{ $lname }}-个人主页</title>
+{{- if eq .Site.Params.demo true }}<meta name="robots" content="noindex, follow" />{{ end }}
+<meta name="description" content="{{ $lintro }}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Favicon -->
+<link rel="shortcut icon" type="image/x-icon" href="/lxx/assets/images/favicon.ico" />
+<!-- CSS ============================================ --><!-- Vendor CSS -->
+<link rel="stylesheet" href="/lxx/assets/css/vendor/bootstrap.min.css?v=20261225l" />
+<!-- Minify Version -->
+<link rel="preload" as="image" href="{{ $lavatar }}">
+<link rel="stylesheet" href="/lxx/assets/css/style.css?v=20261225l">
+<style>
+html,body{overflow-x:hidden!important}
+img{max-width:100%!important;height:auto}
+.video-card,.video-info-display-wrapper{overflow:hidden}
+.hero-portrait,.hero-portrait .image{overflow:visible!important}
+.hero-portrait img,.video-card img{display:block;max-width:100%!important;height:auto!important;object-fit:contain!important}
+.xp-ico{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:currentColor;flex-shrink:0}
+.icon-space-left .xp-ico{margin-left:10px;vertical-align:-.16em}
+.social-link a .xp-ico{width:18px;height:18px;vertical-align:middle}
+/* 与原站 1:1 一致的弧形社交按钮：使用内联 SVG，保持原站各断点定位 */
+.hero-portrait .social-link a{display:flex;align-items:center;justify-content:center;line-height:1}
+.hero-portrait .social-link a .xp-ico{width:17px;height:17px}
+@media(min-width:992px){.hero-portrait .social-link a .xp-ico{width:20px;height:20px}}
+@media(min-width:1800px){.hero-portrait .social-link a .xp-ico{width:26px;height:26px}}
+.offcanvas-close .xp-ico,.offside-menu .xp-ico{width:20px;height:20px;vertical-align:middle}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="ico-double-right" viewBox="0 0 24 24"><path d="M4.5 5.5 11 12l-6.5 6.5M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ico-navigation-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ico-close-line" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="ico-facebook" viewBox="0 0 24 24"><path d="M14 9h3V6h-3c-2.2 0-3.5 1.3-3.5 3.5V11H8v3h2.5v7h3v-7H16l.5-3h-3v-1.5c0-.6.3-1 1-1z"/></symbol>
+<symbol id="ico-github" viewBox="0 0 24 24"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.6-1.3-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.7 1.2 3.4.9.1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.9 1.2 1.9 1.2 3.2 0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></symbol>
+<symbol id="ico-twitter" viewBox="0 0 24 24"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.2 22H3l7.3-8.4L2.8 2h6.5l4.4 5.8L18.9 2zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z"/></symbol>
+<symbol id="ico-linkedin" viewBox="0 0 24 24"><path d="M6.9 8.5H3.6V21h3.3V8.5zM5.2 3.3a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM21 13.9c0-3.3-1.8-5.6-4.7-5.6-2.2 0-3.2 1.2-3.8 2.1V8.5H9.2c.1 1.3 0 12.5 0 12.5h3.3v-7c0-.4 0-.8.1-1.1.3-.8 1-1.6 2.2-1.6 1.6 0 2.2 1.2 2.2 3V21H21v-7.1z"/></symbol>
+<symbol id="ico-book" viewBox="0 0 24 24"><path d="M4 3.5A2.5 2.5 0 0 1 6.5 1H20v19H6.5A2.5 2.5 0 0 0 4 22.5V3.5zm2.5-.5a.5.5 0 0 0-.5.5v16.4c.5-.2 1-.3 1.5-.3H18V3H6.5z"/><path d="M20 20H6.5a2.5 2.5 0 0 0 0 5H20v-5z" transform="translate(0,-3)"/></symbol>
+<symbol id="ico-ui-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+</svg>
+<main class="main-wrapper"><!-- .....::::::Start Header Section:::::.... -->
+  <header class="header-section sticky-header d-none d-lg-block">
+    <div class="header-wrapper">
+      <div class="container">
+        <div class="row justify-content-between align-items-center">
+          <div class="col"><!-- Start Header Logo --><a href="/" class="header-logo"><img src="{{ .Site.Data.site.landing.logo | default "/images/xinpress-logo.svg" }}" alt="{{ .Site.Data.site.name }}"></a><!-- End Header Logo --></div>
+          <div class="col-auto"><!-- Start Header Menu -->
+            <ul class="header-nav">
+              {{- $lnav := .Site.Data.site.landing.nav -}}
+              {{- if not $lnav -}}
+                {{- $lnav = (slice (dict "label" "首页" "url" "/")) -}}
+              {{- end -}}
+              {{- range $lnav -}}
+              <li><a href="{{ .url }}"{{ if .blank }} target="_blank" rel="noopener"{{ end }}>{{ .label }}</a></li>
+              {{- end -}}
+            </ul>
+            <!-- End Header Menu --></div>
+          <div class="col">
+            <div class="header-btn-link text-end">{{ with .Site.Data.site.landing.header_cta }}{{ if and .label .url }}<a href="{{ .url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-one icon-space-left">{{ .label }} <svg class="xp-ico"><use href="#ico-double-right"/></svg></a>{{ end }}{{ end }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <!-- .....::::::End Header Section:::::.... --><!-- .....::::::Start Mobile Header Section:::::.... -->
+  <div class="mobile-header d-block d-lg-none">
+    <div class="container">
+      <div class="row align-items-center justify-content-between">
+        <div class="col">
+          <div class="mobile-logo"><a href="/"><img src="{{ .Site.Data.site.landing.logo | default "/images/xinpress-logo.svg" }}" alt="{{ .Site.Data.site.name }}"></a></div>
+        </div>
+        <div class="col">
+          <div class="mobile-action-link text-end"><a href="#mobile-menu-offcanvas" class="offcanvas-toggle offside-menu"><svg class="xp-ico"><use href="#ico-navigation-menu"/></svg></a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- .....::::::Start MobileHeader Section:::::.... --><!-- Start Offcanvas Mobile Menu Section -->
+  <div id="mobile-menu-offcanvas" class="offcanvas offcanvas-rightside offcanvas-mobile-menu-section"><!-- Start Offcanvas Header -->
+    <div class="offcanvas-header text-end">
+      <button class="offcanvas-close"><svg class="xp-ico"><use href="#ico-close-line"/></svg></button>
+    </div>
+    <!-- End Offcanvas Header --><!-- Start Offcanvas Mobile Menu Wrapper -->
+    <div class="offcanvas-mobile-menu-wrapper"><!-- Start Mobile Menu -->
+      <div class="mobile-menu-bottom"><!-- Start Mobile Menu Nav -->
+        <div class="offcanvas-menu">
+          <ul>
+            {{- range $item := .Site.Data.site.landing.nav -}}
+            <li><a href="{{ $item.url }}"{{ if $item.blank }} target="_blank" rel="noopener"{{ end }}><span>{{ $item.label }}</span></a></li>
+            {{- end -}}
+          </ul>
+        </div>
+        <!-- End Mobile Menu Nav --></div>
+      <!-- End Mobile Menu --><!-- Start Mobile contact Info -->
+      <div class="mobile-contact-info text-center">
+        <ul class="social-link">
+          {{- $msocial := .Site.Data.site.landing.social -}}
+          {{- if not $msocial -}}
+            {{- $msocial = (slice (dict "label" "GitHub" "url" "https://github.com/" "icon" "github")) -}}
+          {{- end -}}
+          {{- range first 3 $msocial -}}
+          <li><a target="_blank" rel="noopener" href="{{ .url }}" title="{{ .label }}"><svg class="xp-ico"><use href="#ico-{{ .icon | default "github" }}"/></svg></a></li>
+          {{- end -}}
+        </ul>
+      </div>
+      <!-- End Mobile contact Info --></div>
+    <!-- End Offcanvas Mobile Menu Wrapper --></div>
+  <!-- ...::::End Offcanvas Mobile Menu Section:::... --><!-- Offcanvas Overlay -->
+  <div class="offcanvas-overlay"></div>
+  <!-- ...:::Start Hero Section:::... -->
+  <div class="hero-section section-dark-blue-bg">
+    <div class="hero-wrapper">
+      <div class="container">
+        <div class="row">
+          <div class="col-xxl-7">
+            <div class="hero-content">
+              <h3 class="title-big">{{ .Site.Data.site.landing.hero.greeting }}</h3>
+              <h2 class="title-large">{{ .Site.Data.site.landing.hero.name_prefix }} <span class="shape-mark">{{ $lname }}</span></h2>
+              <p>{{ $lintro }}</p>
+			  
+			  
+              {{- $hbtn := .Site.Data.site.landing.hero -}}
+              {{- if and $hbtn.button_text $hbtn.button_url -}}
+              <a href="{{ $hbtn.button_url }}"{{ if ne $hbtn.button_url "#contact" }} target="_blank" rel="noopener"{{ end }} class="btn btn-xl btn-outline-one icon-space-left">{{ $hbtn.button_text }} <svg class="xp-ico"><use href="#ico-double-right"/></svg></a>
+              {{- end -}}			  
+             
+			<!--
+			 <div class="video-link"><a class="wave-btn" href="#" data-autoplay="true" data-vbtype="video">
+                <div class="ripple"><svg class="xp-ico"><use href="#ico-ui-play"/></svg></div>
+                </a><span class="video-text">Watch Video</span></div>
+			 -->
+			 
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-shape hero-top-shape"><span></span><span></span><span></span></div>
+      <div class="hero-shape hero-bottom-shape"><span></span><span></span><span></span></div>
+      <div class="hero-portrait">
+        <div class="image"><img class="img-fluid" src="{{ $lavatar }}" alt="{{ $lname }}" fetchpriority="high" decoding="async">
+          <div class="image-half-round-shape"></div>
+        </div>
+        <div class="social-link" aria-label="社交媒体">
+          {{- $social := .Site.Data.site.landing.social -}}
+          {{- if not $social -}}
+            {{- $social = (slice (dict "label" "GitHub" "url" "https://github.com/" "icon" "github")) -}}
+          {{- end -}}
+          {{- range first 4 $social -}}
+          <a href="{{ .url }}" target="_blank" rel="noopener" title="{{ .label }}"><svg class="xp-ico"><use href="#ico-{{ .icon | default "github" }}"/></svg></a>
+          {{- end -}}
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- ...:::Start Vider Info Display Section:::... -->
+  <div class="video-info-display-section section-gap-tb-165">
+    <div class="video-info-display-box">
+      <div class="container">
+        <div class="video-info-display-wrapper">
+          <div class="row align-items-center">
+            <div class="col-xl-5 col-lg-6 col-md-6 col-sm-8 col-10 offset-1 offset-sm-2 offset-md-3 offset-lg-0">
+              <div class="video-card"><img src="{{ $labout }}" alt="{{ $lname }}" loading="lazy" decoding="async"></div>
+            </div>
+            <div class="col-xl-6 col-lg-6 col-md-8 offset-md-2 offset-lg-0 offset-xl-1">
+              <div class="video-info-content">
+                <!--<h2 class="title">关于我</h2>-->
+                <h4 class="sub-title">李新,字小新,号:光山居士</br>大家都喜欢叫我小新。</h4>
+                <p>本人于庚午年8月出生于河南光山县，长173cm左右，略宽，各部分零件齐全，已经运行了三十多年，属质量信得过产品。该“产品”手续齐全，无限期包退包换。
+
+
+我，不装、不做、不文艺、不清新。举世皆淫我独清，举世皆荡我独纯。面朝大海，心暖花开！
+</br>
+
+温馨提示：如果想来勾搭我的就免了，本人已婚，并于承灏元年喜得一子！</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ...:::End Vider Info Display Section:::... -->
+
+<!-- ...:::Start Resume Info Display Section:::... -->
+  <div class="resume-info-display-section  section-gap-tb-165 section-bg">
+    <div class="resume-info-display-box">
+      <div class="container">
+        <div class="row">
+          <div class="col-12">
+            <ul class="resume-tab nav">
+              <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#education-tab">教育</button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#experience-tab">经验</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="resume-info-display-wrapper">
+          <div class="row">
+            <div class="col-12">
+              <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="education-tab" role="tabpanel">
+                  <ul class="resume-list">
+                    <!-- Start Resume Tab List Single Item -->
+                    <li class="resume-tab-list-single-item">
+                      <div class="content">
+                        <div class="left"><span class="year">2005 - 2008</span></div>
+                        <div class="right">
+                          <h3 class="title">高中时代 </h3>
+
+                          <p>毕业于光山县文殊高级中学，和初中不一样，人的思想形成阶段基本在这里，这里才是知识积累扎实的地方，但是也很累，比初中要累因为我要上大学。</p>
+                        </div>
+                      </div>
+                    </li>
+                    <!-- End Resume Tab List Single Item --><!-- Start Resume Tab List Single Item -->
+                    <li class="resume-tab-list-single-item">
+                      <div class="content">
+                        <div class="left"><span class="year">2008 - 2011</span></div>
+                        <div class="right">
+                          <h3 class="title">大学时代 </h3>
+
+                          <p> 毕业于河南财经政法大学，有人说过，大学不过是高中的延伸，在这里还得继续高中的那种拼命苦学；又有人说，跨进大学校门，前途和事业便有了保障，可以痛痛快快玩四年了。我认为，大学是一幅空白画卷，等着你用智慧和双手描绘属于自己的七彩青春。</p>
+                        </div>
+                      </div>
+                    </li>
+                    <!-- End Resume Tab List Single Item --><!-- Start Resume Tab List Single Item -->
+                    <li class="resume-tab-list-single-item">
+                      <div class="content">
+                        <div class="left"><span class="year">2011 - 现在</span></div>
+                        <div class="right">
+                          <h3 class="title">社会时代</h3>
+
+                          <p>走出校园踏入社会，才真正明白读书与谋生是两种截然不同的修行。读书的苦有清晰目标，熬过分段时光就能看见收获；步入社会，没有固定考题，没有人为容错，人情冷暖、事业起伏、现实重担都要独自扛下</p>
+                        </div>
+                      </div>
+                    </li>
+                    <!-- End Resume Tab List Single Item -->
+                  </ul>
+                </div>
+                <div class="tab-pane fade" id="experience-tab" role="tabpanel">
+                  <ul class="resume-list">
+                    <!-- Start Resume Tab List Single Item -->
+                    <li class="resume-tab-list-single-item">
+                      <div class="content">
+                        <div class="left"><span class="year">2011 - 2020</span></div>
+                        <div class="right">
+                          <h3 class="title">北漂时代</h3>
+
+                          <p>人在北京漂泊已经10年，从刚入职的小白到职场老油条，从公司的小卡拉米到主管、经理......十年光阴流转，转瞬即逝。身份的迭代、职位的晋升，是岁月赠予我的勋章，也是十年坚守最直观的答案。一路走来，见过凌晨四点的北京，熬过无数个加班的深夜，扛过棘手的工作难题，应对过复杂的人情世故，也顶住过层层加码的业绩压力。那些曾经让我焦虑、崩溃、手足无措的困境，如今再回头看，都成了铺垫我成长的基石。</p>
+                        </div>
+                      </div>
+                    </li>
+                    <!-- End Resume Tab List Single Item --><!-- Start Resume Tab List Single Item -->
+                    <li class="resume-tab-list-single-item">
+                      <div class="content">
+                        <div class="left"><span class="year">2020 - 2025</span></div>
+                        <div class="right">
+                          <h3 class="title">郑漂时代</h3>
+
+                          <p> 回头看，轻舟已过万重山；向前看，前路漫漫亦灿灿。十年职场沉浮，十年异乡漂泊，我终于读懂：人生所有的进阶，都是日积月累的沉淀。所谓成长，就是接纳平凡、直面困境、持续精进。</p>
+                        </div>
+                      </div>
+                    </li>
+                    <!-- End Resume Tab List Single Item --><!-- Start Resume Tab List Single Item -->
+                    <li class="resume-tab-list-single-item">
+                      <div class="content">
+                        <div class="left"><span class="year">2025 - 现在</span></div>
+                        <div class="right">
+                          <h3 class="title">创业时代</h3>
+
+                          <p>打工是不可能打工的，还是创业吧，2025年跟合伙人开了一家共享菜园，目前已经趋于正轨。</p>
+                        </div>
+                      </div>
+                    </li>
+                    <!-- End Resume Tab List Single Item -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ...:::End Resume Info Display Section:::... -->
+
+
+
+
+
+<!-- ...:::Start Footer Section:::... -->
+  <footer class="footer-section section-bg overflow-hidden pos-relative">
+    <div class="footer-inner-shape-top-left"></div>
+    <div class="footer-inner-shape-top-right"></div>
+
+
+    <div class="footer-bottom">
+      <div class="container">
+        <div class="row justify-content-center justify-content-md-between align-items-center flex-column-reverse flex-md-row">
+          <div class="col-auto">
+            <div class="footer-copyright">
+              <p class="copyright-text">Copyright &copy; 2026. 保留所有权利.</p>
+            </div>
+          </div>
+          <div class="col-auto"><a href="/" class="footer-logo">
+            <div class="logo"><img src="{{ .Site.Data.site.landing.logo | default "/images/xinpress-logo.svg" }}" alt="{{ .Site.Data.site.name }}"></div>
+            </a></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <!-- ...:::End Footer Section:::... --><!-- material-scrolltop button -->
+  <button class="material-scrolltop" type="button"></button>
+</main>
+<!-- Global Vendor,plugins JS --><!-- JS Files ============================================ -->
+	<!-- Global Vendor,plugins JS --><!-- Vendor JS -->
+<script defer src="/lxx/assets/js/vendor/bootstrap.bundle.min.js?v=20261225l"></script>
+<script defer src="/lxx/assets/js/main.js?v=20261225l"></script>
+<script>
+/* 与么罗博客一致：全站链接默认新窗口打开（#锚点与 javascript:/mailto:/tel: 除外） */
+(function(){
+  function apply(){
+    document.querySelectorAll('a[href]').forEach(function(a){
+      var h=a.getAttribute('href')||'';
+      if(a.hasAttribute('target')||h.charAt(0)==='#'||/^(javascript|mailto|tel):/i.test(h)) return;
+      a.target='_blank';
+      a.rel=((a.rel||'').replace(/\bnoopener\b|\bnoreferrer\b/g,'')+' noopener noreferrer').replace(/^\s+|\s+$/g,'');
+    });
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded', apply);
+  setTimeout(apply, 300);
+})();
+</script>
+</body>
+</html>

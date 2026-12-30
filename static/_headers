@@ -1,22 +1,33 @@
 # Cloudflare Pages 自定义响应头
-# 文档：https://developers.cloudflare.com/pages/configuration/headers/
-#
-# 规则：自研文章后台永远不要缓存（避免改完代码用户看不到，必须强制刷新）。
-#      其他静态资源用默认缓存即可（Hugo 构建产物通常有内容哈希）。
-#      /api/v3/* /auth/* 已经在 functions/ 里各自设置响应头，不在此重复。
+# 策略与么罗博客 blog.gaomeluo.com 保持一致：
+#   后台 / 编辑器整套实时拉取最新版本（no-cache），其余静态资源保守兜底缓存 300 秒。
+#   /api/* 由 Functions 各自设置 Cache-Control: no-store，不在此重复。
 
-# 编辑器整套：HTML + 它的 CSS / JS 都必须实时拿最新版本
-/editor.html
+# 全站基础安全头
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# 后台整套：HTML + CSS / JS / 缩略图都必须实时拿最新版本
+/admin/*
   Cache-Control: no-cache, no-store, must-revalidate
   Pragma: no-cache
   Expires: 0
 
+# 兼容旧编辑器路由（若从么罗博客迁移，/editor 会跳转到 /admin/）
+/editor
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+/editor.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
 /editor.css
   Cache-Control: no-cache, no-store, must-revalidate
-
 /editor.js
   Cache-Control: no-cache, no-store, must-revalidate
 
-# 给所有静态资源一个保守但合理的默认缓存（兜底）
+# 全站静态资源兜底缓存（与么罗博客一致）
 /*
   Cache-Control: public, max-age=300

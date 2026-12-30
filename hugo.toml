@@ -1,7 +1,7 @@
 # ============================================
 # 顶级索引 — Hugo 配置
 # 静态生成 + Cloudflare Pages 托管
-# 原 Typecho 博客迁移（域名 inurl.top）
+# 原 Typecho 博客迁移（域名 inurl.top）· 新页 XinPress 模板
 # ============================================
 
 baseURL = "https://inurl.top/"
@@ -12,6 +12,7 @@ summaryLength = 60
 
 # ===== 站点副标题（顶栏/横幅用） =====
 [params]
+  demo = false
   description = "一个程序猿的折腾记录"
 
 # ===== 永久链接：1:1 还原原 Typecho 结构 =====
@@ -40,14 +41,25 @@ summaryLength = 60
 [markup]
   [markup.goldmark.renderer]
     unsafe = true
+    hardWraps = true
+  [markup.goldmark.extensions]
+    linkify = true
   [markup.highlight]
     noClasses = false
     guessSyntax = true
     style = "github"
 
-# ===== 顶部菜单（手写维护）=====
+# ===== 顶部菜单（手写维护，对齐原 Typecho 站导航）=====
 [menus]
   [[menus.main]]
     name = "首页"
     url = "/"
     weight = 1
+  [[menus.main]]
+    name = "福利"
+    url = "/fuli/"
+    weight = 2
+  [[menus.main]]
+    name = "猿圈"
+    url = "/yuanquan/"
+    weight = 3

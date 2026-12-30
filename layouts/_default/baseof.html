@@ -1,58 +1,143 @@
-<!DOCTYPE HTML>
-<html lang="zh-CN" class="no-js">
+{{- $cfg := .Site.Data.site -}}
+{{- $isPreview := eq .Params.preview true -}}
+{{- $theme := .Params.theme | default $cfg.theme | default "corporate" -}}
+{{- $builtin := in (slice "corporate" "blog" "landing") $theme -}}
+{{- $baseTheme := $theme -}}
+{{- if not $builtin }}{{ $baseTheme = "blog" }}{{ end -}}
+{{- $demo := eq .Site.Params.demo true -}}
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="{{ $theme }}">
 <head>
   <meta charset="utf-8">
-  <script>document.documentElement.className = 'js';</script>
-  <meta http-equiv="X-UA-Compatible" content="IE=edge, chrome=1">
-  <meta name="renderer" content="webkit">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="all">
-  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} - {{ .Site.Title }}{{ end }}</title>
-  {{- with .Site.Params.description }}<meta name="description" content="{{ . }}">
-  {{- end }}
+  <title>{{ if .IsHome }}{{ $cfg.site.name }}{{ else }}{{ .Title }} · {{ $cfg.site.name }}{{ end }}</title>
+  <meta name="description" content="{{ if .Description }}{{ .Description }}{{ else }}{{ $cfg.site.description }}{{ end }}">
+  <link rel="stylesheet" href="/css/base.css?v=20261226m">
+  {{ if $isPreview }}
+  <link rel="stylesheet" href="/css/theme-corporate.css?v=20261226m">
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261226m">
+  <link rel="stylesheet" href="/css/theme-landing.css?v=20261225l">
+  {{ else if not $builtin }}
+  <link rel="stylesheet" href="/css/theme-blog.css?v=20261226m">
+  <link rel="stylesheet" href="/themes/{{ $theme }}/theme.css?v=20261225l">
+  {{ else }}
+  <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261226m">
+  {{ end }}
+  {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
+  <link rel="stylesheet" href="/css/search.css?v=20261226m">
+  {{ if $demo }}<link rel="stylesheet" href="/css/demo.css?v=20261225l">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
-  <link rel="icon" href="/img/header.jpg" type="image/jpeg">
-  <link rel="stylesheet" href="/css/grid.css">
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="stylesheet" href="/css/hugo-addons.css">
-  {{ with .OutputFormats.Get "RSS" }}<link rel="{{ .RelPermalink }}" type="application/rss+xml" title="{{ $.Site.Title }}">{{ end }}
+  <link rel="alternate" type="application/rss+xml" href="/index.xml" title="{{ $cfg.site.name }}">
 </head>
-<body>
-<div id="read-progress"></div>
-
-{{ partial "header.html" . }}
-
-<div id="body">
-  <div class="container">
+<body data-theme="{{ $theme }}"{{ if not $builtin }} data-custom-theme="1"{{ end }}{{ if $isPreview }} data-preview="1"{{ end }}>
+  {{ if not $isPreview }}{{ partial (printf "themes/%s/header.html" $baseTheme) . }}{{ end }}
+  <main>
     {{ block "main" . }}{{ end }}
+  </main>
+  {{ if not $isPreview }}{{ partial (printf "themes/%s/footer.html" $baseTheme) . }}{{ end }}
+  {{ if not $isPreview }}
+  {{/* 全站搜索弹窗（客户端 index.json 检索，免后端） */}}
+  <div class="xp-search-mask" id="xpSearchMask"></div>
+  <div class="xp-search-modal" id="xpSearchModal" role="dialog" aria-modal="true" aria-label="搜索文章">
+    <div class="xp-search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="xpSearchInput" placeholder="输入关键词搜索文章…" autocomplete="off">
+      <button type="button" class="xp-search-close" id="xpSearchClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="xp-search-results" id="xpSearchResults"></div>
+    <div class="xp-search-foot"><span>共 <b id="xpSearchCount">0</b> 条结果</span><span>↑↓ 选择 · Enter 打开 · ESC 关闭</span></div>
   </div>
-</div>
-
-{{ partial "footer.html" . }}
-
-<!-- 搜索弹窗（客户端 index.json 检索） -->
-<div class="search-modal-mask" id="searchMask" onclick="if(event.target===this)closeSearch()"></div>
-<div class="search-modal" id="searchModal">
-  <input type="text" id="searchInput" placeholder="输入关键词搜索文章…" />
-  <div class="results" id="searchResults"></div>
-</div>
-
-<script src="/js/main.js" defer></script>
-<script src="/js/search.js" defer></script>
-{{ block "scripts" . }}{{ end }}
-<!-- 全站访问统计（inurl.link tracker，所有页面底部自动加载） -->
-<script async src="https://inurl.link/track.js" data-site="7dd51897-5ea2-425d-a2e6-65091efd0cb0"></script>
-<script>
-  // 全站链接新窗口打开（#锚点与 javascript: 除外）
-  document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('a[href]').forEach(function (a) {
-      var h = a.getAttribute('href') || '';
-      if (h.charAt(0) !== '#' && !h.startsWith('javascript:') && !a.hasAttribute('target')) {
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-      }
+  <script src="/js/search.js?v=20261226a" defer></script>
+  {{ if $demo }}
+  {{/* 演示站专属：右上角三套模板预览导航。标准系统构建时此段代码完全不存在 */}}
+  <script>
+  (function(){
+    if (location.hostname !== 'web.inurl.link') return;
+    var items = [
+      {t:'corporate', label:'企业官网', href:'/preview/?theme=corporate'},
+      {t:'blog', label:'个人博客', href:'https://blog.gaomeluo.com/'},
+      {t:'landing', label:'单页落地', href:'/lxx/'}
+    ];
+    var cur = document.body.getAttribute('data-theme') || 'corporate';
+    var box = document.createElement('span');
+    box.className = 'demo-theme-nav';
+    var html = '<span class="demo-theme-label">模板预览</span>';
+    items.forEach(function(it){
+      html += '<a href="'+it.href+'" target="_blank" rel="noopener"'+(it.t===cur?' class="on"':'')+'>'+it.label+'</a>';
     });
-  });
-</script>
+    box.innerHTML = html;
+    var nav = document.querySelector('.nav-links');
+    if (nav) {
+      nav.appendChild(box);
+    } else {
+      box.classList.add('floating');
+      document.body.appendChild(box);
+    }
+  })();
+  </script>
+  {{ end }}
+  <script>
+  /* 正文裸网址自动转超链接（补回旧站迁移丢失的链接），新窗口打开 */
+  (function(){
+    function linkify(root){
+      if(!root) return;
+      var walker=document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function(n){
+          if(!n.nodeValue || !/https?:\/\//i.test(n.nodeValue)) return NodeFilter.FILTER_REJECT;
+          var p=n.parentElement;
+          if(p && p.closest('a,code,pre,script,style')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes=[];
+      while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function(n){
+        var text=n.nodeValue, frag=document.createDocumentFragment(), last=0;
+        var re=/https?:\/\/[^\s<>"'（）()【】《》，。；：、！？]+/gi, m;
+        while((m=re.exec(text))!==null){
+          var u=m[0].replace(/[.,;:!?)\]}]+$/,'');
+          if(!u) continue;
+          if(m.index>last) frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+          var a=document.createElement('a');
+          a.href=u; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=u;
+          frag.appendChild(a);
+          last=m.index+u.length;
+        }
+        if(last===0) return;
+        if(last<text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        n.parentNode.replaceChild(frag,n);
+      });
+    }
+    document.querySelectorAll('.content').forEach(linkify);
+  })();
+  </script>
+  <script>
+  /* 与么罗博客一致：全站链接默认新窗口打开（#锚点与 javascript:/mailto:/tel: 除外） */
+  (function(){
+    function apply(){
+      document.querySelectorAll('a[href]').forEach(function(a){
+        var h = a.getAttribute('href') || '';
+        if (a.hasAttribute('target') || h.charAt(0) === '#' || /^(javascript|mailto|tel):/i.test(h)) return;
+        a.target = '_blank';
+        a.rel = ((a.rel || '').replace(/\bnoopener\b|\bnoreferrer\b/g, '') + ' noopener noreferrer').replace(/^\s+|\s+$/g, '');
+      });
+    }
+    apply();
+    document.addEventListener('DOMContentLoaded', apply);
+    setTimeout(apply, 300);
+  })();
+  </script>
+  {{ end }}
+  <button type="button" class="xp-backtop" id="xpBackTop" aria-label="回到顶部" title="回到顶部">↑</button>
+  <script>
+  (function(){
+    var bt=document.getElementById('xpBackTop'); if(!bt) return;
+    function onScroll(){ bt.classList.toggle('show', (window.scrollY||document.documentElement.scrollTop)>260); }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+    bt.addEventListener('click', function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+  })();
+  </script>
+<script src="https://inurl.link/track.js" data-site="7dd51897-5ea2-425d-a2e6-65091efd0cb0"></script>
 </body>
 </html>

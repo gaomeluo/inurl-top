@@ -1,17 +1,15 @@
-{{- $pages := where .Site.RegularPages "Section" "posts" -}}
-{
-  "posts": [
-    {{- range $i, $p := $pages -}}
-    {{- if $i -}},{{- end -}}
-    {
-      "title": {{ $p.Title | jsonify }},
-      "url": {{ $p.RelPermalink | jsonify }},
-      "date": {{ $p.Date.Format "2006-01-02" | jsonify }},
-      "categories": {{ $p.Params.categories | default slice | jsonify }},
-      "tags": {{ $p.Params.tags | default slice | jsonify }},
-      "summary": {{ $p.Summary | plainify | jsonify }},
-      "content": {{ $p.Plain | plainify | truncate 500 | jsonify }}
-    }
-    {{- end -}}
-  ]
-}
+{{- $posts := where .Site.RegularPages "Section" "posts" -}}
+{"posts":[
+{{- range $i, $p := $posts -}}
+{{- if $i}},{{ end -}}
+{{- $cats := slice -}}
+{{- range $c := ($p.Params.categories | default (slice)) -}}
+{{- $name := printf "%v" $c -}}
+{{- with $.Site.GetPage (printf "/categories/%s" ($name | urlize)) -}}
+{{- $name = .Title -}}
+{{- end -}}
+{{- $cats = $cats | append $name -}}
+{{- end -}}
+{"title":{{ $p.Title | jsonify }},"url":{{ $p.RelPermalink | jsonify }},"summary":{{ ($p.Summary | plainify | replaceRE `\s+` " ") | jsonify }},"content":{{ ($p.Plain | replaceRE `\s+` " " | truncate 2000) | jsonify }},"categories":{{ $cats | jsonify }},"tags":{{ ($p.Params.tags | default (slice)) | jsonify }},"date":{{ ($p.Date.Format "2006-01-02") | jsonify }}}
+{{- end -}}
+]}

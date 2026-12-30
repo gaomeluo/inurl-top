@@ -1,0 +1,235 @@
+{
+  "theme": "blog",
+  "site": {
+    "name": "顶级索引",
+    "tagline": "一个程序猿的折腾记录",
+    "description": "一个程序猿的折腾记录",
+    "logo": "",
+    "favicon": "",
+    "icp": "",
+    "footer": "© 2026 顶级索引 | Powered by 新页 XinPress"
+  },
+  "nav": [
+    {
+      "label": "首页",
+      "url": "/",
+      "blank": false
+    },
+    {
+      "label": "福利",
+      "url": "/fuli/",
+      "blank": false
+    },
+    {
+      "label": "猿圈",
+      "url": "/yuanquan/",
+      "blank": false
+    },
+    {
+      "label": "发现·探索",
+      "url": "https://inurl.link/",
+      "blank": true
+    }
+  ],
+  "comments": {
+    "enabled": true,
+    "provider": "giscus",
+    "repo": "gaomeluo/inurl-top",
+    "repoId": "R_kgDOThbWaw",
+    "category": "Announcements",
+    "categoryId": "DIC_kwDOThbWa84DB4AG",
+    "mapping": "pathname",
+    "theme": "light",
+    "lang": "zh-CN"
+  },
+  "corporate": {
+    "hero": {
+      "eyebrow": "XINPRESS · 新一代静态站",
+      "title": "把内容掌控权，交还给你自己",
+      "subtitle": "零数据库、零服务器、零月费。文章存在你自己的 GitHub 仓库，浏览器里像 WordPress 一样写作，保存即自动发布。",
+      "primary_text": "开始写作",
+      "primary_url": "/admin/",
+      "secondary_text": "查看文章",
+      "secondary_url": "/posts/",
+      "image": ""
+    },
+    "stats": [
+      {
+        "num": "0",
+        "label": "数据库 / 服务器"
+      },
+      {
+        "num": "¥0",
+        "label": "软件与托管费用"
+      },
+      {
+        "num": "1 分钟",
+        "label": "保存后自动上线"
+      },
+      {
+        "num": "100%",
+        "label": "数据留在你的仓库"
+      }
+    ],
+    "features": [
+      {
+        "icon": "⚡",
+        "title": "一键云部署",
+        "desc": "点一下 Deploy 按钮，自动 fork 模板并创建 Cloudflare Pages，全程不用敲命令。"
+      },
+      {
+        "icon": "🔒",
+        "title": "数据完全自有",
+        "desc": "文章是仓库里的 Markdown 文件，不经过任何第三方平台，git clone 即全量备份。"
+      },
+      {
+        "icon": "✎",
+        "title": "真正的 CMS 后台",
+        "desc": "仿 WordPress 的文章、页面、媒体库、分类标签、主题切换，开箱即用。"
+      },
+      {
+        "icon": "🔑",
+        "title": "账号密码登录",
+        "desc": "管理员账号密码登录，服务端托管仓库凭证，访客与作者都无需接触令牌。"
+      },
+      {
+        "icon": "🎨",
+        "title": "多主题一键切换",
+        "desc": "企业官网、个人博客、单页落地，后台点一下即可切换，全站自适应。"
+      },
+      {
+        "icon": "📥",
+        "title": "老站一键迁移",
+        "desc": "输入旧站网址，自动抓取内容并保留原有链接，换站不掉流量、不改网址。"
+      }
+    ],
+    "cta": {
+      "title": "准备好拥有自己的站点了吗？",
+      "subtitle": "几分钟完成部署，从此告别服务器维护与数据库备份。",
+      "button_text": "进入后台",
+      "button_url": "/admin/"
+    },
+    "features_head": {
+      "kicker": "核心能力",
+      "title": "为省心写作而设计",
+      "subtitle": "没有服务器要维护，没有数据库要备份，只有你、浏览器和自己的仓库"
+    },
+    "posts_head": {
+      "kicker": "最新内容",
+      "title": "从博客开始"
+    }
+  },
+  "blog": {
+    "author": "顶级索引",
+    "bio": "一个程序猿的折腾记录，搜罗建站技巧、环境配置、优化教程与免费福利资源。",
+    "avatar": "/img/header.jpg",
+    "cover": "/img/bg.jpg",
+    "social": [
+      {
+        "label": "主页",
+        "url": "/"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/"
+      }
+    ]
+  },
+  "landing": {
+    "nav": [
+      {
+        "label": "首页",
+        "url": "/",
+        "blank": false
+      },
+      {
+        "label": "文章",
+        "url": "/posts/",
+        "blank": false
+      }
+    ],
+    "social": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/",
+        "icon": "github"
+      },
+      {
+        "label": "X",
+        "url": "https://x.com/",
+        "icon": "twitter"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "icon": "facebook"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/",
+        "icon": "linkedin"
+      }
+    ],
+    "hero": {
+      "greeting": "大家好！",
+      "name_prefix": "我是",
+      "name": "你的名字",
+      "intro": "在这里写一句话介绍自己，后台「站点设置」可随时修改全部文字与图片。",
+      "avatar": "/images/xinpress-portrait.svg",
+      "button_text": "联系我",
+      "button_url": "#contact"
+    },
+    "about": {
+      "title": "关于我",
+      "body": "从一个写博客的人，到做工具给更多人用。相信简单的东西更有生命力，也相信每个人都应该拥有属于自己的网络角落。",
+      "image": "/images/default-cover.svg"
+    },
+    "timeline": [
+      {
+        "era": "高中时代",
+        "desc": "第一次接触电脑，对着命令行敲出第一行 Hello World。"
+      },
+      {
+        "era": "大学时代",
+        "desc": "学会了建站、写后端，也认识了后来一直陪着走的朋友。"
+      },
+      {
+        "era": "社会时代",
+        "desc": "把兴趣变成职业，做过运维、开发，也带过团队。"
+      },
+      {
+        "era": "创业时代",
+        "desc": "开始做自己的产品，把踩过的坑变成别人脚下的路。"
+      }
+    ],
+    "contact": {
+      "title": "保持联系",
+      "email": "hello@example.com",
+      "note": "欢迎交流 AI、建站与一切有趣的想法。"
+    },
+    "logo": "/images/xinpress-logo.svg"
+  },
+  "taxonomies": {
+    "categories": [
+      {
+        "slug": "fuli",
+        "title": "福利"
+      },
+      {
+        "slug": "yuanquan",
+        "title": "猿圈"
+      }
+    ]
+  },
+  "imageHost": {
+    "enabled": true,
+    "url": "https://img.inurl.link/api/paste-upload"
+  },
+  "analytics": "7dd51897-5ea2-425d-a2e6-65091efd0cb0",
+  "sidebar": {
+    "author": true,
+    "recent": true,
+    "tags": true,
+    "categories": true
+  }
+}

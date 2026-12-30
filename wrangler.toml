@@ -1,0 +1,11 @@
+name = "blog-gaomeluo"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[kv_namespaces]]
+binding = "XINPRESS_KV"
+id = "c032f3b189c8419c8a051f1f8125e482"
+
+[[kv_namespaces]]
+binding = "VIEWS_KV"
+id = "c032f3b189c8419c8a051f1f8125e482"

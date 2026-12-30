@@ -1,0 +1,64 @@
+{{- $cfg := .Site.Data.site -}}
+{{- $all := where .Site.RegularPages "Section" "posts" -}}
+{{- $total := $all | len -}}
+{{- $size := 12 -}}
+{{- $pageNum := 1 -}}
+{{- if not .Params.preview }}{{ $pageNum = .Paginator.PageNumber }}{{ end -}}
+{{- $totalPages := div (add $total (sub $size 1)) $size -}}
+{{- if lt $totalPages 1 }}{{ $totalPages = 1 }}{{ end -}}
+{{- $start := mul (sub $pageNum 1) $size -}}
+{{- $posts := first $size (after $start $all) -}}
+<div class="blog-hero">
+  <div class="container blog-hero-inner">
+    <div class="blog-hero-copy">
+      <span class="blog-eyebrow">PERSONAL JOURNAL · 个人博客</span>
+      <h1>在文字里，<br><em>慢慢记录</em>每一个想法</h1>
+      <p>{{ $cfg.blog.bio }}</p>
+    </div>
+    {{ if and (eq $pageNum 1) ($posts | len) }}
+    {{ with index $posts 0 }}
+    <a class="blog-featured" href="{{ .RelPermalink }}">
+      <div class="bf-media">{{ partial "post-thumb.html" (dict "page" .) }}</div>
+      <div class="bf-body">
+        <span class="bf-label">最新文章</span>
+        <b>{{ .Title }}</b>
+        <small>{{ .Date.Format "2006-01-02" }} · 阅读全文 →</small>
+      </div>
+    </a>
+    {{ end }}
+    {{ end }}
+  </div>
+</div>
+
+<div class="container blog-layout">
+  <div class="blog-main">
+    <div class="blog-list-head"><h2>{{ if eq $pageNum 1 }}最新文章{{ else }}更多文章{{ end }}</h2><span>共 {{ $total }} 篇</span></div>
+    <div class="blog-list">
+      {{ $list := $posts }}
+      {{ if eq $pageNum 1 }}{{ $list = after 1 $posts }}{{ end }}
+      {{ range $list }}
+      {{- $sum := .Summary | plainify | replaceRE `(?i)https?://[^\s，。；）+]+` "" | replaceRE `\s+` " " | strings.TrimSpace -}}
+      <article class="post-item">
+        <a class="post-thumb" href="{{ .RelPermalink }}" aria-hidden="true">
+          {{ partial "post-thumb.html" (dict "page" .) }}
+        </a>
+        <div class="post-info">
+          <div class="meta"><time>{{ .Date.Format "2006-01-02" }}</time>{{ partial "post-cats.html" . }}</div>
+          <h2 class="post-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+          <p class="excerpt">{{ $sum | truncate 120 }}</p>
+          <a class="more" href="{{ .RelPermalink }}">阅读全文 <span>→</span></a>
+        </div>
+      </article>
+      {{ else }}<p class="muted">还没有文章，去 <a href="/admin/">后台</a> 写第一篇吧。</p>{{ end }}
+    </div>
+    {{ if and (gt $totalPages 1) (not .Params.preview) }}
+    <div class="pagination">
+      {{ if gt $pageNum 1 }}<a href="{{ if eq $pageNum 2 }}/{{ else }}/page/{{ sub $pageNum 1 }}/{{ end }}">← 上一页</a>{{ end }}
+      <span class="current">{{ $pageNum }} / {{ $totalPages }}</span>
+      {{ if lt $pageNum $totalPages }}<a href="/page/{{ add $pageNum 1 }}/">下一页 →</a>{{ end }}
+    </div>
+    {{ end }}
+  </div>
+
+  {{ partial "aside.html" . }}
+</div>
