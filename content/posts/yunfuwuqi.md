@@ -4,6 +4,7 @@ slug: yunfuwuqi
 tags: ["服务器"]
 categories: ["yuanquan"]
 date: 2026-10-14
+views: 52
 ---
 
 购买云服务器，分2种情况。一种是购买国内服务器，另一种是购买国外服务器。

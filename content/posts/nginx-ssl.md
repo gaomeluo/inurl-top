@@ -4,6 +4,7 @@ slug: nginx-ssl
 tags: ["服务器"]
 categories: ["yuanquan"]
 date: 2026-10-16
+views: 75
 ---
 
 ## 购买服务器
