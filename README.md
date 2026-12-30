@@ -255,3 +255,6 @@ git add -A && git commit -m "..." && git push origin main
 
 - 本 README 记录的「Cloudflare 自托管 OAuth」方案（弹窗 + postMessage 握手 + `/api/v3` 反代）是针对 **Cloudflare Pages** 验证通过的版本，现由**自研文章后台**（`static/editor.html`）复用（原 Decap CMS 已于 2026-07-25 卸载，改用自研后台）。
 - 若未来要恢复 Decap CMS，可参考已沉淀的 Skill：`decap-cloudflare-oauth`（用户级 skills 目录）。
+
+---
+> 本站已套用新页 XinPress 模板（与么罗博客配置一致），后台 /admin/，账号 825370356@qq.com。
