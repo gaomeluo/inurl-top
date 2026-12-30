@@ -111,7 +111,11 @@ function enterApp() {
     var el = document.getElementById('bar-site');
     if (!el) return;
     var name = '';
-    try { var cfg = await fetch('/data/site.json', { cache: 'no-store' }).then(function(r){ return r.json(); }); name = (cfg.site && cfg.site.name) || ''; } catch (e) {}
+    try {
+      var html = await fetch('/', { cache: 'no-store' }).then(function(r){ return r.text(); });
+      var m = /<title>\s*([^<]+?)\s*<\/title>/i.exec(html);
+      if (m) name = m[1].trim();
+    } catch (e) {}
     if (!name && state.status.repo) name = String(state.status.repo).split('/').pop();
     el.textContent = name;
     el.hidden = !name;
