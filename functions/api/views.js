@@ -208,8 +208,25 @@ function json(data, status = 200) {
   });
 }
 
+// 服务端去重加固（2027-01-01）：
+// 免费版 Workers KV 每日仅 1000 次写，前端 localStorage 对爬虫/无头浏览器无效。
+// 去重标记存入 Cloudflare Cache API（不计入 KV 写入配额），按 IP + UTC 日期 + 路径每日一次；
+// 仅当缓存未命中时才执行 kv.put，将写入量从「每次请求」压到「每 IP 每天每路径最多 1 次」。
+function utcDay() {
+  return new Date().toISOString().slice(0, 10);
+}
+function secondsUntilUtcMidnight() {
+  const now = Date.now();
+  const next = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1);
+  return Math.max(60, Math.ceil((next - now) / 1000));
+}
+async function hashTag(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export async function onRequest(context) {
-  const { request, env } = context;
+  const { request, env, waitUntil } = context;
   const url = new URL(request.url);
   const key = normalizePath(url.searchParams.get('path') || '/');
   const method = request.method.toUpperCase();
@@ -225,8 +242,19 @@ export async function onRequest(context) {
   let count = Math.max(isNaN(stored) ? 0 : stored, seed);
 
   if (method === 'POST') {
-    count += 1;
-    await kv.put(key, String(count));
+    const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('X-Forwarded-For') || 'unknown';
+    const tag = await hashTag('views|' + utcDay() + '|' + ip + '|' + key);
+    const dedupUrl = 'https://views-dedup.internal/' + tag;
+    const cache = caches.default;
+    const hit = await cache.match(dedupUrl);
+    if (!hit) {
+      count += 1;
+      await kv.put(key, String(count));
+      const ttl = secondsUntilUtcMidnight();
+      waitUntil(cache.put(dedupUrl, new Response('1', {
+        headers: { 'cache-control': 'public, max-age=' + ttl }
+      })));
+    }
   }
 
   return json({ path: key, views: count });
