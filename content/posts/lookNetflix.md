@@ -1,19 +1,10 @@
 ---
 title: 如何观看奈飞Netflix里的视频？
+date: "2023-05-16T19:38:00"
 slug: lookNetflix
-date: 2023-05-16T19:38:00
 draft: false
-views: 10012
-description: |-
-  如果你这个看烦了，想看电视直播，可以移步《安卓电视盒子应用合集（附下载地址）》
-
-  想看奈飞Netflix平台里的视频，必须得购买他的会员，才行。
-categories:
-  - fuli
-tags:
-  - Netflix奈飞
-  - NAS
 ---
+
 如果你这个看烦了，想看电视直播，可以移步《[安卓电视盒子应用合集（附下载地址）](https://blog.gaomeluo.com/archives/dianshihezi/ "安卓电视盒子应用合集（附下载地址）")》
 
 想看奈飞Netflix平台里的视频，必须得购买他的会员，才行。
@@ -92,7 +83,7 @@ Windows 手机或平板电脑可以
 
 《[奈飞Netflix APP怎么下载？](https://inurl.top/archives/xiazaiapp/ "奈飞Netflix APP怎么下载？")》
 
-《[群晖NAS能干啥？附群晖的玩法（教程）](https://inurl.top/go/naszhihu/ "群晖NAS能干啥？附群晖的玩法（教程）")》
+《[群晖NAS能干啥？附群晖的玩法（教程）](https://inurl.link/naszhihu "群晖NAS能干啥？附群晖的玩法（教程）")》
 
 《[国内如何观看迪士尼Disney+视频？](https://inurl.top/archives/Disney/ "国内如何观看迪士尼Disney+视频？")》
 
