@@ -23,7 +23,8 @@
   {{ else }}
   <link rel="stylesheet" href="/css/theme-{{ $theme }}.css?v=20261230a">
   {{ end }}
-  {{ with $cfg.site.favicon }}<link rel="icon" href="{{ . }}">{{ end }}
+  {{ if $cfg.site.favicon }}<link rel="icon" href="{{ $cfg.site.favicon }}">{{ else }}<link rel="icon" href="/favicon.ico?v=20270102a">{{ end }}
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20270102a">
   <link rel="stylesheet" href="/css/search.css?v=20261230a">
   {{ if $demo }}<link rel="stylesheet" href="/css/demo.css?v=20261225l">{{ end }}
   <link rel="canonical" href="{{ .Permalink }}">
